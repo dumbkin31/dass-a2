@@ -1,3 +1,9 @@
+"""
+This module defines the following classes for the Moneypoly game.
+- `Property`: Represents a single purchasable property tile on the MoneyPoly board.
+- `PropertyGroup`: Represents a group of properties of the same color.
+"""
+
 class Property:
     """Represents a single purchasable property tile on the MoneyPoly board."""
 
@@ -62,6 +68,7 @@ class Property:
 
 
 class PropertyGroup:
+    """Represents a group of properties of the same color."""
     def __init__(self, name, color):
         self.name = name
         self.color = color

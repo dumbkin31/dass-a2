@@ -1,7 +1,29 @@
+"""
+This module defines the Bank class, which manages the game's financial system.
+"""
+
 from moneypoly.config import BANK_STARTING_FUNDS
 
 
 class Bank:
+    """
+    This class represents the bank in the moneypoly game.
+    
+    It defines the following instance variables:
+- `_funds`: The current cash reserves of the bank.
+- `_loans_issued`: A list of tuples tracking loans issued to players (player name and amount).
+- `_total_collected`: The cumulative amount of money collected by the bank from players (e.g., taxes, fines, auction proceeds).
+
+    It defines the following methods:
+- `get_balance()`: Returns the bank's current cash reserves.
+- `collect(amount)`: Receives funds into the bank.
+- `pay_out(amount)`: Pays out a specified amount from the bank to a recipient.
+- `give_loan(player, amount)`: Issues a loan to a player.
+- `total_loans_issued()`: Returns the cumulative value of all loans the bank has issued.
+- `loan_count()`: Returns the number of loans the bank has issued.
+- `summary()`: Prints a formatted summary of the bank's financial state.
+- `__repr__()`: Returns a string representation of the bank's current state for debugging purposes.
+    """
     def __init__(self):
         self._funds = BANK_STARTING_FUNDS
         self._loans_issued = []

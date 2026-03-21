@@ -1,3 +1,5 @@
+"""This module defines the Player class which represents a single player in Moneypoly game."""
+
 from moneypoly.config import STARTING_BALANCE, BOARD_SIZE, GO_SALARY, JAIL_POSITION
 
 

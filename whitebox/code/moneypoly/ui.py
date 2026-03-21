@@ -1,3 +1,5 @@
+"""This module defines various functions to print information in a user-friendly format."""
+
 def print_banner(title):
     """Print a decorated section header."""
     width = 52

@@ -1,3 +1,5 @@
+"""This module defines the Game class which handles all the actions a player can take during the game."""
+
 from moneypoly.config import (
     JAIL_FINE,
     AUCTION_MIN_INCREMENT,

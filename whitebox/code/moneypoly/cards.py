@@ -1,3 +1,5 @@
+"""Thos module handles Chance and Community Chest cards in the Moneypoly game."""
+
 import random
 
 CHANCE_CARDS = [

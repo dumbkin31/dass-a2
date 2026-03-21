@@ -1,3 +1,5 @@
+"""This module defines the class Board which tracks the board layout and proprty ownership."""
+
 from moneypoly.property import Property, PropertyGroup
 from moneypoly.config import (
     JAIL_POSITION,

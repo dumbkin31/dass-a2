@@ -1,3 +1,5 @@
+"""This module defines the Dice class to simulate a pair of six-sided dice for Moneypoly game"""
+
 import random
 
 class Dice:
