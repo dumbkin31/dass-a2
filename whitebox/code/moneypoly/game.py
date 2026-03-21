@@ -1,12 +1,12 @@
 """This module defines the Game class which handles all the actions a player can take."""
 
 from moneypoly.config import (
+    BOARD_SIZE,
     JAIL_FINE,
     AUCTION_MIN_INCREMENT,
     INCOME_TAX_AMOUNT,
     LUXURY_TAX_AMOUNT,
     MAX_TURNS,
-    GO_SALARY,
 )
 from moneypoly.player import Player
 from moneypoly.board import Board
@@ -316,29 +316,14 @@ class Game:
             print(f"  {player.name} now holds a Get Out of Jail Free card.")
 
         elif action == "move_to":
-            old_pos = player.position
-            player.position = value
-            if value < old_pos:
-                player.add_money(GO_SALARY)
-                print(f"  {player.name} passed Go and collected ${GO_SALARY}.")
-            tile = self.board.get_tile_type(value)
-            if tile == "property":
-                prop = self.board.get_property_at(value)
-                if prop:
-                    self._handle_property_tile(player, prop)
+            steps = (value - player.position) % BOARD_SIZE
+            self._move_and_resolve(player, steps)
 
-        elif action == "birthday":
+        elif action in ("birthday", "collect_from_all"):
             for other in self.players:
                 if other != player and other.balance >= value:
                     other.deduct_money(value)
                     player.add_money(value)
-
-        elif action == "collect_from_all":
-            for other in self.players:
-                if other != player and other.balance >= value:
-                    other.deduct_money(value)
-                    player.add_money(value)
-
 
     def _check_bankruptcy(self, player):
         """Eliminate `player` from the game if they are bankrupt."""
