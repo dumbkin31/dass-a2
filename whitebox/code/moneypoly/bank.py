@@ -12,7 +12,7 @@ class Bank:
     It defines the following instance variables:
 - `_funds`: The current cash reserves of the bank.
 - `_loans_issued`: A list of tuples tracking loans issued to players (player name and amount).
-- `_total_collected`: The cumulative amount of money collected by the bank from players (e.g., taxes, fines, auction proceeds).
+- `_total_collected`: The cumulative amount of money collected by the bank from players.
 
     It defines the following methods:
 - `get_balance()`: Returns the bank's current cash reserves.
