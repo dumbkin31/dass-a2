@@ -16,6 +16,31 @@ from moneypoly.cards import CardDeck, CHANCE_CARDS, COMMUNITY_CHEST_CARDS
 from moneypoly import ui
 
 
+class Turn:
+    """Tracks turn order and loop state for a game session."""
+
+    def __init__(self):
+        self.current_index = 0
+        self.turn_number = 0
+
+    def current_player(self, players):
+        """Return the active player from `players`."""
+        return players[self.current_index]
+
+    def advance(self, player_count):
+        """Advance to the next player and increment the turn counter."""
+        self.current_index = (self.current_index + 1) % player_count
+        self.turn_number += 1
+
+    def normalize_index(self, player_count):
+        """Clamp the active index after player elimination."""
+        if player_count == 0:
+            self.current_index = 0
+            return
+        if self.current_index >= player_count:
+            self.current_index = 0
+
+
 class Game:
     """Manages the full state and flow of a MoneyPoly game session."""
 
@@ -24,26 +49,25 @@ class Game:
         self.bank = Bank()
         self.dice = Dice()
         self.players = [Player(name) for name in player_names]
-        self.current_index = 0
-        self.turn_number = 0
-        self.running = True
-        self.chance_deck = CardDeck(CHANCE_CARDS)
-        self.community_deck = CardDeck(COMMUNITY_CHEST_CARDS)
+        self.turn = Turn()
+        self.decks = {
+            "chance": CardDeck(CHANCE_CARDS),
+            "community_chest": CardDeck(COMMUNITY_CHEST_CARDS),
+        }
 
     def current_player(self):
         """Return the Player whose turn it currently is."""
-        return self.players[self.current_index]
+        return self.turn.current_player(self.players)
 
     def advance_turn(self):
         """Move to the next player in the rotation."""
-        self.current_index = (self.current_index + 1) % len(self.players)
-        self.turn_number += 1
+        self.turn.advance(len(self.players))
 
     def play_turn(self):
         """Execute one complete turn for the current player."""
         player = self.current_player()
         ui.print_banner(
-            f"Turn {self.turn_number + 1}  |  {player.name}  |  ${player.balance}"
+            f"Turn {self.turn.turn_number + 1}  |  {player.name}  |  ${player.balance}"
         )
 
         if player.in_jail:
@@ -95,11 +119,11 @@ class Game:
             print(f"  {player.name} rests on Free Parking. Nothing happens.")
 
         elif tile == "chance":
-            card = self.chance_deck.draw()
+            card = self.decks["chance"].draw()
             self._apply_card(player, card)
 
         elif tile == "community_chest":
-            card = self.community_deck.draw()
+            card = self.decks["community_chest"].draw()
             self._apply_card(player, card)
 
         elif tile == "railroad":
@@ -336,8 +360,7 @@ class Game:
             player.properties.clear()
             if player in self.players:
                 self.players.remove(player)
-            if self.current_index >= len(self.players):
-                self.current_index = 0
+            self.turn.normalize_index(len(self.players))
 
     def find_winner(self):
         """Return the player with the highest net worth."""
@@ -352,7 +375,7 @@ class Game:
         for p in self.players:
             print(f"  {p.name} starts with ${p.balance}.")
 
-        while self.running and self.turn_number < MAX_TURNS:
+        while self.turn.turn_number < MAX_TURNS:
             if len(self.players) <= 1:
                 break
             self.play_turn()
