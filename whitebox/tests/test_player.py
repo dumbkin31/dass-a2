@@ -7,7 +7,9 @@ if str(CODE_DIR) not in sys.path:
 	sys.path.insert(0, str(CODE_DIR))
 
 from moneypoly.player import Player
-from moneypoly.config import STARTING_BALANCE, BOARD_SIZE, GO_SALARY
+from moneypoly.board import Board
+from moneypoly.property import Property
+from moneypoly.config import STARTING_BALANCE, BOARD_SIZE, GO_SALARY, JAIL_POSITION
 
 
 class TestPlayer:
@@ -182,3 +184,174 @@ class TestPlayer:
 		assert new_position == 0
 		assert player.position == 0
 		assert player.balance == 500 + GO_SALARY
+
+	def test_go_to_jail_sets_position_and_flags(self):
+		"""go_to_jail should move player to jail and set jail state."""
+		player = Player("Uma", balance=500)
+		player.position = 17
+
+		player.go_to_jail()
+
+		assert player.position == JAIL_POSITION
+		assert player.in_jail is True
+		assert player.jail_turns == 0
+
+	def test_go_to_jail_resets_existing_jail_turns(self):
+		"""go_to_jail should reset jail_turns even if player already had turns counted."""
+		player = Player("Vera", balance=500)
+		player.jail_turns = 2
+
+		player.go_to_jail()
+
+		assert player.position == JAIL_POSITION
+		assert player.in_jail is True
+		assert player.jail_turns == 0
+
+	def test_add_property_updates_owner_and_board_ownership_views(self):
+		"""Adding a property should update owner, player list, and board ownership queries."""
+		board = Board()
+		player = Player("Wade")
+		prop = board.get_property_at(1)
+		assert prop is not None
+
+		player.add_property(prop)
+
+		assert prop.owner == player
+		assert prop in player.properties
+
+	def test_add_property_raises_error_if_owned_by_another_player(self):
+		"""Adding a property already owned by someone else should raise an error."""
+		board = Board()
+		owner1 = Player("Owner1")
+		owner2 = Player("Owner2")
+		prop = board.get_property_at(6)
+		assert prop is not None
+
+		owner1.add_property(prop)
+		assert prop.owner == owner1
+
+		with pytest.raises(ValueError):
+			owner2.add_property(prop)
+
+		assert prop.owner == owner1
+		assert prop in owner1.properties
+		assert prop not in owner2.properties
+
+	def test_add_property_raises_error_when_none_is_added(self):
+		"""Adding None as a property should raise an error."""
+		player = Player("NullCase")
+
+		with pytest.raises(ValueError):
+			player.add_property(None)
+
+	def test_remove_property_removes_from_player_and_clears_owner(self):
+		"""Removing a property should clear owner and remove it from player.properties."""
+		board = Board()
+		player = Player("Xena")
+		prop = board.get_property_at(3)
+		assert prop is not None
+
+		player.add_property(prop)
+		assert prop.owner == player
+		assert prop in player.properties
+
+		player.remove_property(prop)
+
+		assert prop.owner is None
+		assert prop not in player.properties
+
+	def test_remove_property_not_owned_by_player_is_no_op(self):
+		"""Removing a property the player does not own should not change their holdings."""
+		board = Board()
+		player = Player("Yasmin")
+		prop_owned = board.get_property_at(8)
+		prop_not_owned = board.get_property_at(9)
+		assert prop_owned is not None and prop_not_owned is not None
+
+		player.add_property(prop_owned)
+		before = list(player.properties)
+
+		player.remove_property(prop_not_owned)
+
+		assert player.properties == before
+		assert prop_owned in player.properties
+		assert prop_not_owned not in player.properties
+
+	def test_remove_property_when_player_has_no_properties_does_nothing(self):
+		"""Removing any property from an empty holdings list should be harmless."""
+		board = Board()
+		player = Player("Zed")
+		prop = board.get_property_at(11)
+		assert prop is not None
+
+		player.remove_property(prop)
+
+		assert player.properties == []
+		assert player.count_properties() == 0
+
+	def test_count_properties_starts_at_zero(self):
+		"""A new player should have zero properties."""
+		player = Player("Yuri")
+
+		assert player.count_properties() == 0
+
+	def test_count_properties_tracks_add_and_remove(self):
+		"""count_properties should reflect adds and removes."""
+		board = Board()
+
+		player = Player("Zara")
+		prop1 = board.get_property_at(3)
+		prop2 = board.get_property_at(6)
+
+		player.add_property(prop1)
+		player.add_property(prop2)
+		assert player.count_properties() == 2
+
+		player.remove_property(prop1)
+		assert player.count_properties() == 1
+
+	def test_count_properties_ignores_duplicate_add_and_missing_remove(self):
+		"""Duplicate adds and removing unknown properties should not change count incorrectly."""
+		board = Board()
+		player = Player("Ava")
+		prop = board.get_property_at(3)
+		prop2 = board.get_property_at(6)
+
+		player.add_property(prop)
+		player.add_property(prop)  # duplicate should be ignored
+		assert player.count_properties() == 1
+
+		player.remove_property(prop2)  # not present
+		assert player.count_properties() == 1
+
+	def test_status_line_non_jailed_format(self):
+		"""status_line should include core fields and omit jail tag when not jailed."""
+		player = Player("Ben", balance=750)
+		player.position = 12
+
+		line = player.status_line()
+
+		assert line == "Ben: $750  pos=12  props=0"
+		assert "[JAILED]" not in line
+
+	def test_status_line_jailed_includes_tag(self):
+		"""status_line should append [JAILED] when player is in jail."""
+		player = Player("Cara", balance=400)
+		player.position = 10
+		player.in_jail = True
+
+		line = player.status_line()
+
+		assert line == "Cara: $400  pos=10  props=0 [JAILED]"
+		assert "[JAILED]" in line
+
+	def test_status_line_reflects_property_count(self):
+		"""status_line should reflect the current number of properties."""
+		player = Player("Drew", balance=1500)
+		player.properties.extend([object(), object(), object()])
+
+		line = player.status_line()
+
+		assert "props=3" in line
+
+
