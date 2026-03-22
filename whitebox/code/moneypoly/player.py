@@ -61,6 +61,10 @@ class Player:
 
     def add_property(self, prop):
         """Add a property tile to this player's holdings."""
+        if prop is None:
+            raise ValueError("Cannot add a null property.")
+        if prop.owner is not None and prop.owner is not self:
+            raise ValueError("Cannot add a property owned by another player.")
         if prop not in self.properties:
             self.properties.append(prop)
         prop.owner = self
