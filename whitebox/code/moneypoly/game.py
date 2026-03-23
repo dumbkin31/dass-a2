@@ -232,6 +232,7 @@ class Game:
         buyer.deduct_money(cash_amount)
         prop.owner = buyer
         seller.remove_property(prop)
+        seller.add_money(cash_amount)
         buyer.add_property(prop)
         print(
             f"  Trade complete: {seller.name} sold {prop.name} "
