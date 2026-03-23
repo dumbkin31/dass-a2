@@ -19,8 +19,8 @@ def get_player_names():
 
 def main():
     """Main function to set up and run the Moneypoly game."""
-    names = get_player_names()
     try:
+        names = get_player_names()
         game = Game(names)
         game.run()
     except KeyboardInterrupt:
